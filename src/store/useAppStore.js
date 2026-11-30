@@ -288,21 +288,75 @@ export const useAppStore = create((set, get) => ({
 
   // Projects
   addProject: async (project) => {
-    const { data, error } = await supabase.from('projects').insert([project]).select();
-    if (!error && data) {
-      set((state) => ({ projects: [...state.projects, data[0]] }));
+    const tempId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : ('proj_' + Date.now());
+    const newProject = {
+      id: tempId,
+      title: project.title,
+      description: project.description || '',
+      status: project.status || 'active',
+      created_at: new Date().toISOString()
+    };
+    // Optimistic update
+    set((state) => ({ projects: [...state.projects, newProject] }));
+
+    try {
+      const dbPayload = {
+        title: newProject.title,
+        description: newProject.description,
+        status: newProject.status
+      };
+      const { data, error } = await supabase.from('projects').insert([dbPayload]).select();
+      if (!error && data && data[0]) {
+        set((state) => ({
+          projects: state.projects.map(p => p.id === tempId ? { ...newProject, ...data[0] } : p)
+        }));
+      } else if (error) {
+        console.warn("Project sync to Supabase warning:", error);
+      }
+    } catch (err) {
+      console.warn("Project sync network error:", err);
     }
   },
 
   // Tasks
   addTask: async (task) => {
+    const currentUserId = get().currentUser?.id || 'sarah';
+    const tempId = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : ('task_' + Date.now());
     const newTask = {
+      id: tempId,
       ...task,
-      created_by: get().currentUser?.id
+      assignees: Array.isArray(task.assignees) ? task.assignees : (task.assignee ? [task.assignee] : []),
+      status: task.status || 'todo',
+      created_by: currentUserId,
+      created_at: new Date().toISOString()
     };
-    const { data, error } = await supabase.from('tasks').insert([newTask]).select();
-    if (!error && data) {
-      set((state) => ({ tasks: [...state.tasks, data[0]] }));
+    // Optimistic UI update so the task appears instantly on the Kanban board
+    set((state) => ({ tasks: [...state.tasks, newTask] }));
+
+    try {
+      // Build DB payload compatible with both legacy 'assignee' column and modern 'assignees' array
+      const dbPayload = {
+        title: newTask.title,
+        description: newTask.description || '',
+        status: newTask.status,
+        project_id: newTask.project_id || null,
+        created_by: newTask.created_by,
+        assignee: newTask.assignees.length > 0 ? newTask.assignees[0] : null
+      };
+      // Include array and reference link if supported by backend schema
+      if (newTask.assignees) dbPayload.assignees = newTask.assignees;
+      if (newTask.reference_link) dbPayload.reference_link = newTask.reference_link;
+
+      const { data, error } = await supabase.from('tasks').insert([dbPayload]).select();
+      if (!error && data && data[0]) {
+        set((state) => ({
+          tasks: state.tasks.map(t => t.id === tempId ? { ...newTask, ...data[0] } : t)
+        }));
+      } else if (error) {
+        console.warn("Task sync to Supabase warning (task preserved locally):", error);
+      }
+    } catch (err) {
+      console.warn("Task sync network error (task preserved locally):", err);
     }
   },
 

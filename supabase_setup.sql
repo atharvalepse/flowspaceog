@@ -27,10 +27,16 @@ CREATE TABLE IF NOT EXISTS public.tasks (
     description TEXT,
     status TEXT DEFAULT 'todo',
     assignee TEXT REFERENCES public.users(id),
+    assignees TEXT[] DEFAULT '{}',
+    reference_link TEXT,
     project_id UUID REFERENCES public.projects(id) ON DELETE CASCADE,
     created_by TEXT REFERENCES public.users(id),
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
+
+-- Ensure columns exist if table was already created
+ALTER TABLE public.tasks ADD COLUMN IF NOT EXISTS assignees TEXT[] DEFAULT '{}';
+ALTER TABLE public.tasks ADD COLUMN IF NOT EXISTS reference_link TEXT;
 
 -- 4. Create Task Comments Table
 CREATE TABLE IF NOT EXISTS public.task_comments (

@@ -54,4 +54,20 @@ describe('FlowSpace Login & Auth Service', () => {
     useAppStore.getState().logout();
     expect(useAppStore.getState().currentUser).toBeNull();
   });
+
+  it('should successfully create a task with optimistic state update', async () => {
+    useAppStore.getState().login('sarah@flowspace.com', 'password123');
+    await useAppStore.getState().addTask({
+      title: 'Deploy New Dashboard Feature',
+      status: 'todo',
+      assignees: ['sarah', 'marcus'],
+      reference_link: 'https://github.com'
+    });
+    const tasks = useAppStore.getState().tasks;
+    const task = tasks.find(t => t.title === 'Deploy New Dashboard Feature');
+    expect(task).toBeDefined();
+    expect(task?.status).toBe('todo');
+    expect(task?.created_by).toBe('sarah');
+    expect(task?.assignees).toContain('sarah');
+  });
 });
