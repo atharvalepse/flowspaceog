@@ -23,6 +23,159 @@ const DEFAULT_USERS = [
   }
 ];
 
+const DEFAULT_PROJECTS = [
+  {
+    id: '11111111-1111-1111-1111-111111111111',
+    title: 'Website Redesign',
+    description: 'Overhaul the main site UI, modern branding, and responsive design',
+    status: 'active'
+  },
+  {
+    id: '22222222-2222-2222-2222-222222222222',
+    title: 'Mobile Application v2',
+    description: 'Next-generation iOS & Android application with offline support',
+    status: 'active'
+  },
+  {
+    id: '33333333-3333-3333-3333-333333333333',
+    title: 'Cloud Migration & Security',
+    description: 'Transition database cluster and implement enterprise SSO/RLS policies',
+    status: 'active'
+  }
+];
+
+const DEFAULT_TASKS = [
+  // To Do
+  {
+    id: 'task-101',
+    title: 'Design homepage hero mockup',
+    description: 'Create high-fidelity Figma mockups for the landing page hero section',
+    status: 'todo',
+    assignees: ['marcus'],
+    assignee: 'marcus',
+    project_id: '11111111-1111-1111-1111-111111111111',
+    created_by: 'sarah',
+    created_at: new Date(Date.now() - 86400000 * 2).toISOString()
+  },
+  {
+    id: 'task-102',
+    title: 'Conduct user interview feedback session',
+    description: 'Gather insights from early beta testers on mobile navigation',
+    status: 'todo',
+    assignees: ['elena'],
+    assignee: 'elena',
+    project_id: '22222222-2222-2222-2222-222222222222',
+    created_by: 'sarah',
+    created_at: new Date(Date.now() - 86400000).toISOString()
+  },
+  {
+    id: 'task-103',
+    title: 'Implement OAuth 2.0 & Enterprise SSO',
+    description: 'Configure Google Workspace and GitHub OAuth login providers',
+    status: 'todo',
+    assignees: ['sarah'],
+    assignee: 'sarah',
+    project_id: '33333333-3333-3333-3333-333333333333',
+    created_by: 'sarah',
+    created_at: new Date(Date.now() - 43200000).toISOString()
+  },
+  // In Progress
+  {
+    id: 'task-201',
+    title: 'Build responsive Kanban drag-and-drop board',
+    description: 'Refine column drop targets and mobile touch event handlers',
+    status: 'in_progress',
+    assignees: ['marcus', 'sarah'],
+    assignee: 'marcus',
+    project_id: '11111111-1111-1111-1111-111111111111',
+    created_by: 'sarah',
+    created_at: new Date(Date.now() - 86400000 * 3).toISOString()
+  },
+  {
+    id: 'task-202',
+    title: 'Design dark mode theme tokens in Tailwind',
+    description: 'Standardize surface-container and on-surface color palette tokens',
+    status: 'in_progress',
+    assignees: ['elena', 'marcus'],
+    assignee: 'elena',
+    project_id: '22222222-2222-2222-2222-222222222222',
+    created_by: 'sarah',
+    created_at: new Date(Date.now() - 86400000 * 2).toISOString()
+  },
+  {
+    id: 'task-203',
+    title: 'Configure Supabase Realtime presence & comments',
+    description: 'Subscribe to websocket changes for live task thread messaging',
+    status: 'in_progress',
+    assignees: ['sarah'],
+    assignee: 'sarah',
+    project_id: '33333333-3333-3333-3333-333333333333',
+    created_by: 'sarah',
+    created_at: new Date(Date.now() - 86400000).toISOString()
+  },
+  // Done
+  {
+    id: 'task-301',
+    title: 'Database schema design & migrations',
+    description: 'Provision PostgreSQL tables with Row-Level Security policies',
+    status: 'done',
+    assignees: ['sarah'],
+    assignee: 'sarah',
+    project_id: '33333333-3333-3333-3333-333333333333',
+    created_by: 'sarah',
+    created_at: new Date(Date.now() - 86400000 * 5).toISOString()
+  },
+  {
+    id: 'task-302',
+    title: 'Configure Vite and Tailwind CSS build pipeline',
+    description: 'Optimize build chunks and tree shaking for production',
+    status: 'done',
+    assignees: ['marcus'],
+    assignee: 'marcus',
+    project_id: '11111111-1111-1111-1111-111111111111',
+    created_by: 'sarah',
+    created_at: new Date(Date.now() - 86400000 * 4).toISOString()
+  },
+  {
+    id: 'task-303',
+    title: 'Set up end-to-end automated testing suite',
+    description: 'Implement Selenium and Puppeteer automated smoke and regression tests',
+    status: 'done',
+    assignees: ['elena'],
+    assignee: 'elena',
+    project_id: '22222222-2222-2222-2222-222222222222',
+    created_by: 'sarah',
+    created_at: new Date(Date.now() - 86400000 * 3).toISOString()
+  }
+];
+
+const DEFAULT_COMMENTS = [
+  {
+    id: 'comment-1',
+    task_id: 'task-101',
+    user_id: 'sarah',
+    content: 'Marcus, please reference our updated brand guide when designing the hero.',
+    created_at: new Date(Date.now() - 86400000).toISOString(),
+    users: DEFAULT_USERS[0]
+  },
+  {
+    id: 'comment-2',
+    task_id: 'task-101',
+    user_id: 'marcus',
+    content: 'Got it! Working on the initial Figma draft now, will post preview soon.',
+    created_at: new Date(Date.now() - 43200000).toISOString(),
+    users: DEFAULT_USERS[1]
+  },
+  {
+    id: 'comment-3',
+    task_id: 'task-201',
+    user_id: 'sarah',
+    content: 'Great progress on the Kanban drag transitions. Let\'s make sure column drop targets are well defined.',
+    created_at: new Date(Date.now() - 21600000).toISOString(),
+    users: DEFAULT_USERS[0]
+  }
+];
+
 export const useAppStore = create((set, get) => ({
   // Initialization state
   isLoading: true,
@@ -107,10 +260,10 @@ export const useAppStore = create((set, get) => ({
   },
 
   // Data State
-  projects: [],
-  tasks: [],
+  projects: DEFAULT_PROJECTS,
+  tasks: DEFAULT_TASKS,
   users: DEFAULT_USERS,
-  comments: [],
+  comments: DEFAULT_COMMENTS,
   files: [],
 
   // --- ASYNC ACTIONS --- //
@@ -132,9 +285,9 @@ export const useAppStore = create((set, get) => ({
     }
 
     let fetchedUsers = DEFAULT_USERS;
-    let fetchedProjects = [];
-    let fetchedTasks = [];
-    let fetchedComments = [];
+    let fetchedProjects = DEFAULT_PROJECTS;
+    let fetchedTasks = DEFAULT_TASKS;
+    let fetchedComments = DEFAULT_COMMENTS;
 
     try {
       const [usersRes, projectsRes, tasksRes, commentsRes] = await Promise.all([
@@ -147,9 +300,9 @@ export const useAppStore = create((set, get) => ({
       if (usersRes?.data && usersRes.data.length > 0) {
         fetchedUsers = usersRes.data;
       }
-      if (projectsRes?.data) fetchedProjects = projectsRes.data;
-      if (tasksRes?.data) fetchedTasks = tasksRes.data;
-      if (commentsRes?.data) fetchedComments = commentsRes.data;
+      if (projectsRes?.data && projectsRes.data.length > 0) fetchedProjects = projectsRes.data;
+      if (tasksRes?.data && tasksRes.data.length > 0) fetchedTasks = tasksRes.data;
+      if (commentsRes?.data && commentsRes.data.length > 0) fetchedComments = commentsRes.data;
     } catch (err) {
       console.warn("Failed fetching from Supabase, using local defaults:", err);
     }

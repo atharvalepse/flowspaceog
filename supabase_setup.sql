@@ -110,10 +110,27 @@ ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO public.projects (id, title, description, status)
 VALUES
-  ('11111111-1111-1111-1111-111111111111', 'Website Redesign', 'Overhaul the main site', 'active')
+  ('11111111-1111-1111-1111-111111111111', 'Website Redesign', 'Overhaul the main site UI, modern branding, and responsive design', 'active'),
+  ('22222222-2222-2222-2222-222222222222', 'Mobile Application v2', 'Next-generation iOS & Android application with offline support', 'active'),
+  ('33333333-3333-3333-3333-333333333333', 'Cloud Migration & Security', 'Transition database cluster and implement enterprise SSO/RLS policies', 'active')
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO public.tasks (title, description, status, assignee, project_id, created_by)
+INSERT INTO public.tasks (id, title, description, status, assignee, assignees, project_id, created_by)
 VALUES
-  ('Design new homepage mockup', 'Create figma designs for the new landing page', 'todo', 'marcus', '11111111-1111-1111-1111-111111111111', 'sarah')
+  ('a1111111-1111-1111-1111-111111111111', 'Design homepage hero mockup', 'Create high-fidelity Figma mockups for the landing page hero section', 'todo', 'marcus', ARRAY['marcus'], '11111111-1111-1111-1111-111111111111', 'sarah'),
+  ('a2222222-2222-2222-2222-222222222222', 'Conduct user interview feedback session', 'Gather insights from early beta testers on mobile navigation', 'todo', 'elena', ARRAY['elena'], '22222222-2222-2222-2222-222222222222', 'sarah'),
+  ('a3333333-3333-3333-3333-333333333333', 'Implement OAuth 2.0 & Enterprise SSO', 'Configure Google Workspace and GitHub OAuth login providers', 'todo', 'sarah', ARRAY['sarah'], '33333333-3333-3333-3333-333333333333', 'sarah'),
+  ('b1111111-1111-1111-1111-111111111111', 'Build responsive Kanban drag-and-drop board', 'Refine column drop targets and mobile touch event handlers', 'in_progress', 'marcus', ARRAY['marcus', 'sarah'], '11111111-1111-1111-1111-111111111111', 'sarah'),
+  ('b2222222-2222-2222-2222-222222222222', 'Design dark mode theme tokens in Tailwind', 'Standardize surface-container and on-surface color palette tokens', 'in_progress', 'elena', ARRAY['elena', 'marcus'], '22222222-2222-2222-2222-222222222222', 'sarah'),
+  ('b3333333-3333-3333-3333-333333333333', 'Configure Supabase Realtime presence & comments', 'Subscribe to websocket changes for live task thread messaging', 'in_progress', 'sarah', ARRAY['sarah'], '33333333-3333-3333-3333-333333333333', 'sarah'),
+  ('c1111111-1111-1111-1111-111111111111', 'Database schema design & migrations', 'Provision PostgreSQL tables with Row-Level Security policies', 'done', 'sarah', ARRAY['sarah'], '33333333-3333-3333-3333-333333333333', 'sarah'),
+  ('c2222222-2222-2222-2222-222222222222', 'Configure Vite and Tailwind CSS build pipeline', 'Optimize build chunks and tree shaking for production', 'done', 'marcus', ARRAY['marcus'], '11111111-1111-1111-1111-111111111111', 'sarah'),
+  ('c3333333-3333-3333-3333-333333333333', 'Set up end-to-end automated testing suite', 'Implement Selenium and Puppeteer automated smoke and regression tests', 'done', 'elena', ARRAY['elena'], '22222222-2222-2222-2222-222222222222', 'sarah')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO public.task_comments (task_id, user_id, content, comment)
+VALUES
+  ('a1111111-1111-1111-1111-111111111111', 'sarah', 'Marcus, please reference our updated brand guide when designing the hero.', 'Marcus, please reference our updated brand guide when designing the hero.'),
+  ('a1111111-1111-1111-1111-111111111111', 'marcus', 'Got it! Working on the initial Figma draft now, will post preview soon.', 'Got it! Working on the initial Figma draft now, will post preview soon.'),
+  ('b1111111-1111-1111-1111-111111111111', 'sarah', 'Great progress on the Kanban drag transitions. Let us make sure column drop targets are well defined.', 'Great progress on the Kanban drag transitions. Let us make sure column drop targets are well defined.')
 ON CONFLICT DO NOTHING;
