@@ -180,7 +180,13 @@ export const useAppStore = create((set, get) => ({
   // Initialization state
   isLoading: true,
   isRealtimeSetup: false,
-  currentUser: null,
+  currentUser: (() => {
+    try {
+      return JSON.parse(localStorage.getItem('flowspace_user') || 'null');
+    } catch (e) {
+      return null;
+    }
+  })(),
   readReceipts: {}, // { taskId: latestCommentId } (local fallback)
   presenceState: {}, // Supabase Presence State
   presenceChannel: null,
@@ -197,6 +203,9 @@ export const useAppStore = create((set, get) => ({
       const id = email.split('@')[0];
       const user = get().users.find(u => u.id.toLowerCase() === id.toLowerCase());
       if (user) {
+        try {
+          localStorage.setItem('flowspace_user', JSON.stringify(user));
+        } catch (e) {}
         set({ currentUser: user });
         const { presenceChannel } = get();
         if (presenceChannel) {
@@ -214,6 +223,9 @@ export const useAppStore = create((set, get) => ({
   },
 
   logout: () => {
+    try {
+      localStorage.removeItem('flowspace_user');
+    } catch (e) {}
     set({ currentUser: null, readReceipts: {} });
   },
 
